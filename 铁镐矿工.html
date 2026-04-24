@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>铁镐矿工 - 可爱挖矿游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', 'Comic Sans MS', sans-serif;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 50%, #5D4037 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 950px;
+            height: 680px;
+            background: linear-gradient(180deg, #FFF8E7 0%, #FFE4C4 50%, #DEB887 100%);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4), inset 0 2px 10px rgba(255,255,255,0.5);
+            overflow: hidden;
+        }
+
+        #gameCanvas {
+            position: absolute;
+            top: 80px;
+            left: 15px;
+            cursor: none;
+            border-radius: 16px;
+            box-shadow: inset 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .panel {
+            position: absolute;
+            background: linear-gradient(180deg, #FFFAF0 0%, #FFF8DC 100%);
+            border: 3px solid #CD853F;
+            border-radius: 16px;
+            padding: 12px;
+            box-shadow: 0 4px 15px rgba(139, 69, 19, 0.2), inset 0 2px 6px rgba(255,255,255,0.8);
+        }
+
+        #topPanel {
+            top: 10px;
+            left: 15px;
+            right: 225px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 16px;
+        }
+
+        #resourcePanel {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .resource-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #F5F5DC 100%);
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 2px solid #DEB887;
+            box-shadow: 0 2px 4px rgba(139, 69, 19, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .resource-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 3px 8px rgba(139, 69, 19, 0.2);
+        }
+
+        .resource-icon {
+            font-size: 22px;
+            filter: drop-shadow(1px 1px 1px rgba(0,0,0,0.2));
+        }
+
+        .resource-value {
+            font-size: 15px;
+            font-weight: bold;
+            color: #8B4513;
+            text-shadow: 1px 1px 0 rgba(255,255,255,0.5);
+        }
+
+        #statsPanel {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .stat-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(180deg, #FF6B6B 0%, #EE5A5A 100%);
+            padding: 6px 14px;
+            border-radius: 12px;
+            border: 2px solid #CC4444;
+            box-shadow: 0 2px 6px rgba(204, 68, 68, 0.3);
+        }
+
+        .stat-box.gold {
+            background: linear-gradient(180deg, #FFD700 0%, #FFA500 100%);
+            border-color: #B8860B;
+        }
+
+        .stat-box.purple {
+            background: linear-gradient(180deg, #9B59B6 0%, #8E44AD 100%);
+            border-color: #6C3483;
+        }
+
+        .stat-icon {
+            font-size: 18px;
+        }
+
+        .stat-value {
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        #upgradePanel {
+            top: 80px;
+            right: 15px;
+            width: 200px;
+            bottom: 100px;
+            overflow-y: auto;
+        }
+
+        #upgradePanel::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #upgradePanel::-webkit-scrollbar-track {
+            background: #DEB887;
+            border-radius: 4px;
+            margin: 4px;
+        }
+
+        #upgradePanel::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #CD853F 0%, #8B4513 100%);
+            border-radius: 4px;
+        }
+
+        #upgradePanel::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #D2691E 0%, #A0522D 100%);
+        }
+
+        .panel-title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #8B4513;
+            margin-bottom: 12px;
+            padding: 8px;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,215,0,0.3) 50%, transparent 100%);
+            border-radius: 8px;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.7);
+            border-bottom: 2px dashed #DEB887;
+        }
+
+        .upgrade-item {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFFACD 100%);
+            border: 3px solid #DEB887;
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upgrade-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.5) 50%, transparent 100%);
+            transition: left 0.5s ease;
+        }
+
+        .upgrade-item:hover:not(.locked):not(.maxed)::before {
+            left: 100%;
+        }
+
+        .upgrade-item:hover:not(.locked):not(.maxed) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(139, 69, 19, 0.3);
+            border-color: #FFD700;
+        }
+
+        .upgrade-item.locked {
+            opacity: 0.65;
+            cursor: not-allowed;
+            background: linear-gradient(180deg, #E8E8E8 0%, #D0D0D0 100%);
+            border-color: #A0A0A0;
+        }
+
+        .upgrade-item.maxed {
+            background: linear-gradient(180deg, #FFD700 0%, #FFA500 50%, #FF8C00 100%);
+            border-color: #B8860B;
+            box-shadow: 0 4px 15px rgba(255, 165, 0, 0.4);
+        }
+
+        .upgrade-item.maxed .upgrade-name,
+        .upgrade-item.maxed .upgrade-level {
+            color: #8B4513;
+        }
+
+        .upgrade-name {
+            font-size: 15px;
+            font-weight: bold;
+            color: #8B4513;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .upgrade-level {
+            font-size: 13px;
+            color: #A0522D;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .level-bar {
+            width: 60%;
+            height: 8px;
+            background: #DEB887;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .level-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FFD700 0%, #FFA500 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .upgrade-cost {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 12px;
+        }
+
+        .cost-item {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            background: rgba(255,255,255,0.9);
+            padding: 3px 8px;
+            border-radius: 12px;
+            border: 1px solid #DEB887;
+            font-weight: bold;
+        }
+
+        .cost-item.insufficient {
+            color: #E74C3C;
+            background: rgba(231, 76, 60, 0.15);
+            border-color: #E74C3C;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .cost-item.sufficient {
+            color: #27AE60;
+            background: rgba(39, 174, 96, 0.15);
+            border-color: #27AE60;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            75% { transform: translateX(3px); }
+        }
+
+        #bottomPanel {
+            position: absolute;
+            bottom: 10px;
+            left: 15px;
+            right: 225px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            gap: 20px;
+        }
+
+        .info-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, #FFFFFF 0%, #F8F8FF 100%);
+            padding: 8px 16px;
+            border-radius: 12px;
+            border: 2px solid #DEB887;
+            min-width: 90px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #A0522D;
+            margin-bottom: 2px;
+        }
+
+        .info-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #8B4513;
+        }
+
+        .progress-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #8B4513;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 24px;
+            background: linear-gradient(180deg, #DEB887 0%, #D2B48C 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #CD853F;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FF6B6B 0%, #FFD93D 25%, #6BCB77 50%, #4D96FF 75%, #9B59B6 100%);
+            background-size: 200% 100%;
+            animation: gradientMove 3s ease infinite;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .progress-text {
+            font-size: 13px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+            z-index: 1;
+        }
+
+        #tooltip {
+            position: absolute;
+            background: linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(30,30,30,0.95) 100%);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            pointer-events: none;
+            z-index: 1000;
+            max-width: 240px;
+            display: none;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            border: 2px solid rgba(255,215,0,0.3);
+        }
+
+        #startScreen, #levelScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 40%, #8B4513 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        #levelScreen {
+            display: none;
+        }
+
+        .screen-content {
+            text-align: center;
+            padding: 40px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .game-title {
+            font-size: 56px;
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 3px 3px 0 #8B4513, 6px 6px 15px rgba(0,0,0,0.4);
+            margin-bottom: 10px;
+            letter-spacing: 4px;
+        }
+
+        .game-subtitle {
+            font-size: 26px;
+            color: #FFF8DC;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .start-btn {
+            font-size: 26px;
+            padding: 18px 60px;
+            background: linear-gradient(180deg, #FFD700 0%, #FFA500 50%, #FF8C00 100%);
+            border: 4px solid #8B4513;
+            border-radius: 25px;
+            color: #8B4513;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            box-shadow: 0 8px 25px rgba(255, 165, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.6) 50%, transparent 100%);
+            transition: left 0.6s ease;
+        }
+
+        .start-btn:hover::before {
+            left: 100%;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 35px rgba(255, 165, 0, 0.6);
+        }
+
+        .start-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .miner-icon {
+            font-size: 100px;
+            margin-bottom: 20px;
+            animation: bounce 1s infinite, glow 2s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.5));
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes glow {
+            0% { filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.3)); }
+            100% { filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.8)); }
+        }
+
+        .level-section {
+            background: rgba(255,255,255,0.1);
+            padding: 25px;
+            border-radius: 20px;
+            margin-top: 20px;
+        }
+
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 15px;
+        }
+
+        .level-btn {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(180deg, #DEB887 0%, #CD853F 50%, #8B4513 100%);
+            border: 3px solid #5D4037;
+            border-radius: 18px;
+            font-size: 32px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .level-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0.3) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .level-btn:hover:not(.locked) {
+            transform: translateY(-6px) scale(1.08);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+        }
+
+        .level-btn.locked {
+            background: linear-gradient(180deg, #909090 0%, #707070 50%, #505050 100%);
+            border-color: #404040;
+            cursor: not-allowed;
+        }
+
+        .level-btn.completed {
+            background: linear-gradient(180deg, #7FFF00 0%, #32CD32 50%, #228B22 100%);
+            border-color: #006400;
+            box-shadow: 0 6px 20px rgba(50, 205, 50, 0.5);
+        }
+
+        .level-btn.completed::before {
+            content: '✓';
+            position: absolute;
+            top: 5px;
+            right: 8px;
+            font-size: 16px;
+            color: #FFD700;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .level-depth {
+            font-size: 11px;
+            font-weight: normal;
+            opacity: 0.95;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        #comboDisplay {
+            position: absolute;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 28px;
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5), 0 0 20px rgba(255, 215, 0, 0.5);
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        #comboDisplay.active {
+            opacity: 1;
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.3); }
+        }
+
+        .floating-text {
+            position: absolute;
+            font-weight: bold;
+            font-size: 24px;
+            pointer-events: none;
+            z-index: 60;
+            animation: floatUp 1.2s ease-out forwards;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5), 0 0 10px currentColor;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            50% { transform: translateY(-30px) scale(1.2); }
+            100% { opacity: 0; transform: translateY(-80px) scale(1.4); }
+        }
+
+        .sparkle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 55;
+            animation: sparkleAnim 0.8s ease-out forwards;
+        }
+
+        @keyframes sparkleAnim {
+            0% { opacity: 1; transform: scale(0) rotate(0deg); }
+            30% { opacity: 1; transform: scale(1.8) rotate(120deg); }
+            100% { opacity: 0; transform: scale(0) rotate(360deg); }
+        }
+
+        .instructions {
+            position: absolute;
+            bottom: 95px;
+            left: 15px;
+            right: 225px;
+            text-align: center;
+        }
+
+        .instruction-text {
+            display: inline-flex;
+            align-items: center;
+            gap: 20px;
+            background: linear-gradient(90deg, rgba(139, 69, 19, 0.9) 0%, rgba(160, 82, 45, 0.9) 50%, rgba(139, 69, 19, 0.9) 100%);
+            padding: 10px 30px;
+            border-radius: 25px;
+            color: #FFF8DC;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(139, 69, 19, 0.4);
+            border: 2px solid #DEB887;
+        }
+
+        .instruction-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .instruction-icon {
+            font-size: 18px;
+        }
+
+        .back-btn {
+            margin-top: 25px;
+            font-size: 18px;
+            padding: 12px 40px;
+            background: linear-gradient(180deg, #E74C3C 0%, #C0392B 100%);
+            border: 3px solid #922B21;
+            border-radius: 15px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .back-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.5);
+        }
+
+        .mineral-info {
+            display: none;
+            position: absolute;
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            z-index: 100;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <div id="startScreen">
+            <div class="screen-content">
+                <div class="miner-icon">⛏️</div>
+                <h1 class="game-title">铁镐矿工</h1>
+                <p class="game-subtitle">成为顶级矿工的冒险之旅</p>
+                <button class="start-btn" onclick="startGame()">开始挖矿！</button>
+            </div>
+        </div>
+
+        <div id="levelScreen">
+            <div class="screen-content">
+                <h1 class="game-title">选择关卡</h1>
+                <p class="game-subtitle">挖掘更深，发现更多宝藏！</p>
+                <div class="level-section">
+                    <div class="level-grid" id="levelGrid"></div>
+                </div>
+                <button class="back-btn" onclick="backToStart()">← 返回主菜单</button>
+            </div>
+        </div>
+
+        <div id="topPanel" class="panel">
+            <div id="resourcePanel"></div>
+            <div id="statsPanel">
+                <div class="stat-box">
+                    <span class="stat-icon">💪</span>
+                    <span class="stat-value">力量: <span id="powerValue">1</span></span>
+                </div>
+                <div class="stat-box gold">
+                    <span class="stat-icon">⚡</span>
+                    <span class="stat-value">速度: <span id="speedValue">150ms</span></span>
+                </div>
+                <div class="stat-box purple">
+                    <span class="stat-icon">🍀</span>
+                    <span class="stat-value">幸运: <span id="luckValue">x1.0</span></span>
+                </div>
+            </div>
+        </div>
+
+        <div id="comboDisplay">连击 x1 🔥</div>
+
+        <canvas id="gameCanvas" width="690" height="500"></canvas>
+
+        <div id="upgradePanel" class="panel">
+            <div class="panel-title">🔧 铁镐升级</div>
+            <div id="upgradeList"></div>
+        </div>
+
+        <div class="instructions">
+            <div class="instruction-text">
+                <span class="instruction-item">
+                    <span class="instruction-icon">🖱️</span>
+                    <span>点击矿石挖掘</span>
+                </span>
+                <span class="instruction-item">
+                    <span class="instruction-icon">✨</span>
+                    <span>按住移动快速挖掘</span>
+                </span>
+                <span class="instruction-item">
+                    <span class="instruction-icon">💎</span>
+                    <span>收集资源升级铁镐</span>
+                </span>
+            </div>
+        </div>
+
+        <div id="bottomPanel" class="panel">
+            <div class="info-card">
+                <span class="info-label">当前关卡</span>
+                <span class="info-value">第 <span id="currentLevel">1</span> 关</span>
+            </div>
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>🎯 关卡进度</span>
+                    <span id="collected">0/0</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="depthFill" style="width: 0%">
+                        <span class="progress-text">0%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="info-card">
+                <span class="info-label">关卡名称</span>
+                <span class="info-value" id="levelName">浅层矿洞</span>
+            </div>
+        </div>
+
+        <div id="tooltip"></div>
+    </div>
+
+    <script>
+        const CONFIG = {
+            TILE_SIZE: 57.5,
+            COLS: 12,
+            ROWS: 8,
+            MINING_COOLDOWN: 150,
+            COMBO_TIMEOUT: 2000,
+            PARTICLE_COUNT: 12
+        };
+
+        const MINERALS = {
+            dirt: { name: '泥土', icon: '🟫', value: 1, hardness: 1, color: '#8B4513', rarity: 0.32, minDepth: 0 },
+            stone: { name: '石头', icon: '🪨', value: 2, hardness: 2, color: '#808080', rarity: 0.28, minDepth: 0 },
+            coal: { name: '煤矿', icon: '⚫', value: 5, hardness: 3, color: '#2C2C2C', rarity: 0.18, minDepth: 0 },
+            iron: { name: '铁矿', icon: '🟤', value: 10, hardness: 4, color: '#CD853F', rarity: 0.10, minDepth: 1 },
+            copper: { name: '铜矿', icon: '🟠', value: 15, hardness: 4, color: '#B87333', rarity: 0.07, minDepth: 2 },
+            gold: { name: '金矿', icon: '🥇', value: 30, hardness: 5, color: '#FFD700', rarity: 0.03, minDepth: 3 },
+            diamond: { name: '钻石', icon: '💎', value: 100, hardness: 6, color: '#00CED1', rarity: 0.015, minDepth: 4 },
+            ruby: { name: '红宝石', icon: '❤️', value: 150, hardness: 7, color: '#DC143C', rarity: 0.008, minDepth: 5 },
+            emerald: { name: '翡翠', icon: '💚', value: 200, hardness: 8, color: '#50C878', rarity: 0.004, minDepth: 6 }
+        };
+
+        const UPGRADES = {
+            power: {
+                name: '挖掘力量',
+                icon: '💪',
+                description: '增加铁镐的挖掘力量',
+                maxLevel: 15,
+                baseCost: { dirt: 10, stone: 5 },
+                costMultiplier: 1.5,
+                effect: (level) => level + 1
+            },
+            speed: {
+                name: '挖掘速度',
+                icon: '⚡',
+                description: '减少挖掘冷却时间',
+                maxLevel: 10,
+                baseCost: { dirt: 15, stone: 10, coal: 5 },
+                costMultiplier: 1.7,
+                effect: (level) => Math.max(50, CONFIG.MINING_COOLDOWN - level * 10)
+            },
+            luck: {
+                name: '幸运值',
+                icon: '🍀',
+                description: '增加稀有矿石出现概率',
+                maxLevel: 8,
+                baseCost: { stone: 25, coal: 15, iron: 8 },
+                costMultiplier: 1.9,
+                effect: (level) => 1 + level * 0.18
+            },
+            combo: {
+                name: '连击大师',
+                icon: '🔥',
+                description: '增加连击奖励倍率',
+                maxLevel: 5,
+                baseCost: { iron: 20, copper: 15, gold: 5 },
+                costMultiplier: 2.2,
+                effect: (level) => 1 + level * 0.25
+            },
+            durability: {
+                name: '铁镐范围',
+                icon: '🛡️',
+                description: '增加挖掘范围',
+                maxLevel: 3,
+                baseCost: { gold: 12, diamond: 3 },
+                costMultiplier: 2.8,
+                effect: (level) => level
+            }
+        };
+
+        const LEVELS = [
+            { id: 1, name: '浅层矿洞', depth: 1, targetMinerals: 25, unlocked: true },
+            { id: 2, name: '地下洞穴', depth: 2, targetMinerals: 50, unlocked: false },
+            { id: 3, name: '岩石层', depth: 3, targetMinerals: 85, unlocked: false },
+            { id: 4, name: '矿脉地带', depth: 4, targetMinerals: 130, unlocked: false },
+            { id: 5, name: '黄金矿层', depth: 5, targetMinerals: 190, unlocked: false },
+            { id: 6, name: '钻石深渊', depth: 6, targetMinerals: 260, unlocked: false },
+            { id: 7, name: '宝石矿脉', depth: 7, targetMinerals: 350, unlocked: false },
+            { id: 8, name: '传说矿洞', depth: 8, targetMinerals: 460, unlocked: false },
+            { id: 9, name: '地心宝藏', depth: 9, targetMinerals: 600, unlocked: false }
+        ];
+
+        let gameState = {
+            started: false,
+            currentLevel: 1,
+            resources: { dirt: 0, stone: 0, coal: 0, iron: 0, copper: 0, gold: 0, diamond: 0, ruby: 0, emerald: 0 },
+            upgrades: { power: 0, speed: 0, luck: 0, combo: 0, durability: 0 },
+            levelsCompleted: [false, false, false, false, false, false, false, false, false],
+            combo: 0,
+            lastMineTime: 0,
+            comboTimer: null,
+            totalCollected: 0,
+            levelCollected: 0
+        };
+
+        let grid = [];
+        let mouseX = 0, mouseY = 0;
+        let isMining = false;
+        let canvas, ctx;
+        let pickaxeAngle = 0;
+        let particles = [];
+        let floatingTexts = [];
+        let sparkles = [];
+
+        function init() {
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+            
+            canvas.addEventListener('mousemove', handleMouseMove);
+            canvas.addEventListener('mousedown', handleMouseDown);
+            canvas.addEventListener('mouseup', handleMouseUp);
+            canvas.addEventListener('mouseleave', handleMouseUp);
+
+            loadGame();
+            updateResourcePanel();
+            updateUpgradePanel();
+            updateStatsPanel();
+            updateLevelGrid();
+            gameLoop();
+        }
+
+        function loadGame() {
+            try {
+                const saved = localStorage.getItem('pickaxeMinerSave_v2');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    gameState = { ...gameState, ...data };
+                }
+            } catch (e) {
+                console.log('加载存档失败，使用新存档');
+            }
+        }
+
+        function saveGame() {
+            try {
+                localStorage.setItem('pickaxeMinerSave_v2', JSON.stringify({
+                    resources: gameState.resources,
+                    upgrades: gameState.upgrades,
+                    levelsCompleted: gameState.levelsCompleted
+                }));
+            } catch (e) {
+                console.log('保存存档失败');
+            }
+        }
+
+        function startGame() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('levelScreen').style.display = 'flex';
+            updateLevelGrid();
+        }
+
+        function backToStart() {
+            document.getElementById('levelScreen').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'flex';
+        }
+
+        function updateLevelGrid() {
+            const grid = document.getElementById('levelGrid');
+            grid.innerHTML = '';
+            
+            LEVELS.forEach((level, index) => {
+                const isUnlocked = level.unlocked || (index > 0 && gameState.levelsCompleted[index - 1]);
+                const isCompleted = gameState.levelsCompleted[index];
+                
+                const btn = document.createElement('button');
+                btn.className = `level-btn ${isCompleted ? 'completed' : ''} ${!isUnlocked ? 'locked' : ''}`;
+                btn.innerHTML = `
+                    <span>${isUnlocked ? level.id : '🔒'}</span>
+                    <span class="level-depth">${isUnlocked ? level.name : '未解锁'}</span>
+                `;
+                
+                if (isUnlocked) {
+                    btn.onclick = () => enterLevel(level.id);
+                }
+                
+                grid.appendChild(btn);
+            });
+        }
+
+        function enterLevel(levelId) {
+            gameState.currentLevel = levelId;
+            gameState.started = true;
+            gameState.levelCollected = 0;
+            gameState.combo = 0;
+            
+            const level = LEVELS[levelId - 1];
+            
+            document.getElementById('levelScreen').style.display = 'none';
+            document.getElementById('currentLevel').textContent = levelId;
+            document.getElementById('levelName').textContent = level.name;
+            
+            generateGrid();
+            updateResourcePanel();
+            updateUpgradePanel();
+            updateStatsPanel();
+            updateStatusBar();
+        }
+
+        function generateGrid() {
+            grid = [];
+            const level = LEVELS[gameState.currentLevel - 1];
+            const luckMultiplier = UPGRADES.luck.effect(gameState.upgrades.luck);
+            
+            for (let row = 0; row < CONFIG.ROWS; row++) {
+                grid[row] = [];
+                for (let col = 0; col < CONFIG.COLS; col++) {
+                    const depthFactor = (row / CONFIG.ROWS) + (level.depth - 1) * 0.12;
+                    const mineral = selectMineral(depthFactor, luckMultiplier);
+                    
+                    grid[row][col] = {
+                        type: mineral,
+                        health: MINERALS[mineral].hardness,
+                        maxHealth: MINERALS[mineral].hardness,
+                        mined: false,
+                        row,
+                        col,
+                        shakeTime: 0
+                    };
+                }
+            }
+        }
+
+        function selectMineral(depthFactor, luckMultiplier) {
+            const availableMinerals = Object.entries(MINERALS).filter(([key, m]) => {
+                return m.minDepth <= depthFactor * 10;
+            });
+
+            let totalWeight = 0;
+            const weighted = availableMinerals.map(([key, m]) => {
+                let weight = m.rarity;
+                if (m.rarity < 0.05) {
+                    weight *= luckMultiplier;
+                }
+                totalWeight += weight;
+                return { key, weight };
+            });
+
+            let random = Math.random() * totalWeight;
+            for (const item of weighted) {
+                random -= item.weight;
+                if (random <= 0) return item.key;
+            }
+
+            return weighted[0].key;
+        }
+
+        function handleMouseMove(e) {
+            const rect = canvas.getBoundingClientRect();
+            mouseX = e.clientX - rect.left;
+            mouseY = e.clientY - rect.top;
+            
+            if (isMining) {
+                tryMine();
+            }
+        }
+
+        function handleMouseDown(e) {
+            isMining = true;
+            tryMine();
+        }
+
+        function handleMouseUp() {
+            isMining = false;
+        }
+
+        function tryMine() {
+            const now = Date.now();
+            const cooldown = UPGRADES.speed.effect(gameState.upgrades.speed);
+            
+            if (now - gameState.lastMineTime < cooldown) return;
+            
+            const col = Math.floor(mouseX / CONFIG.TILE_SIZE);
+            const row = Math.floor(mouseY / CONFIG.TILE_SIZE);
+            
+            if (col >= 0 && col < CONFIG.COLS && row >= 0 && row < CONFIG.ROWS) {
+                const durability = gameState.upgrades.durability;
+                const tilesToMine = [];
+                
+                for (let dr = -durability; dr <= durability; dr++) {
+                    for (let dc = -durability; dc <= durability; dc++) {
+                        const newRow = row + dr;
+                        const newCol = col + dc;
+                        if (newRow >= 0 && newRow < CONFIG.ROWS && 
+                            newCol >= 0 && newCol < CONFIG.COLS) {
+                            tilesToMine.push({ row: newRow, col: newCol });
+                        }
+                    }
+                }
+                
+                let mined = false;
+                tilesToMine.forEach(pos => {
+                    if (mineTile(pos.row, pos.col)) {
+                        mined = true;
+                    }
+                });
+                
+                if (mined) {
+                    gameState.lastMineTime = now;
+                    pickaxeAngle = -35;
+                }
+            }
+        }
+
+        function mineTile(row, col) {
+            const tile = grid[row][col];
+            if (tile.mined) return false;
+            
+            const power = UPGRADES.power.effect(gameState.upgrades.power);
+            tile.health -= power;
+            tile.shakeTime = Date.now();
+            
+            createParticles(tile.col * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2,
+                           tile.row * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2,
+                           MINERALS[tile.type].color);
+            
+            if (tile.health <= 0) {
+                tile.mined = true;
+                collectMineral(tile.type, row, col);
+                return true;
+            }
+            
+            return false;
+        }
+
+        function collectMineral(type, row, col) {
+            const mineral = MINERALS[type];
+            const comboMultiplier = UPGRADES.combo.effect(gameState.upgrades.combo);
+            
+            gameState.combo++;
+            if (gameState.comboTimer) clearTimeout(gameState.comboTimer);
+            gameState.comboTimer = setTimeout(resetCombo, CONFIG.COMBO_TIMEOUT);
+            
+            const comboBonus = 1 + gameState.combo * 0.12;
+            const bonusValue = Math.floor(mineral.value * comboBonus * comboMultiplier);
+            gameState.resources[type] = (gameState.resources[type] || 0) + bonusValue;
+            gameState.totalCollected++;
+            gameState.levelCollected++;
+            
+            const x = col * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2;
+            const y = row * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2;
+            
+            createFloatingText(`+${bonusValue} ${mineral.icon}`, x, y, mineral.color);
+            createSparkles(x, y);
+            
+            updateResourcePanel();
+            updateUpgradePanel();
+            updateStatsPanel();
+            updateStatusBar();
+            updateComboDisplay();
+            
+            checkLevelComplete();
+            saveGame();
+        }
+
+        function resetCombo() {
+            gameState.combo = 0;
+            updateComboDisplay();
+        }
+
+        function updateComboDisplay() {
+            const display = document.getElementById('comboDisplay');
+            if (gameState.combo > 1) {
+                const bonusMultiplier = UPGRADES.combo.effect(gameState.upgrades.combo);
+                const totalBonus = Math.floor((1 + gameState.combo * 0.12) * bonusMultiplier * 100);
+                display.textContent = `连击 x${gameState.combo} 🔥 奖励 x${(totalBonus / 100).toFixed(1)}`;
+                display.classList.add('active');
+            } else {
+                display.classList.remove('active');
+            }
+        }
+
+        function checkLevelComplete() {
+            const level = LEVELS[gameState.currentLevel - 1];
+            if (gameState.levelCollected >= level.targetMinerals) {
+                gameState.levelsCompleted[gameState.currentLevel - 1] = true;
+                saveGame();
+                
+                setTimeout(() => {
+                    alert(`🎉 恭喜完成关卡 ${gameState.currentLevel}: ${level.name}！\n\n你收集了 ${gameState.levelCollected} 个矿物！\n继续加油，成为顶级矿工！`);
+                    backToStart();
+                    updateLevelGrid();
+                }, 500);
+            }
+        }
+
+        function createParticles(x, y, color) {
+            for (let i = 0; i < CONFIG.PARTICLE_COUNT; i++) {
+                particles.push({
+                    x,
+                    y,
+                    vx: (Math.random() - 0.5) * 10,
+                    vy: (Math.random() - 0.5) * 10 - 4,
+                    size: Math.random() * 7 + 3,
+                    color,
+                    life: 1,
+                    decay: Math.random() * 0.025 + 0.015,
+                    rotation: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function createFloatingText(text, x, y, color) {
+            const el = document.createElement('div');
+            el.className = 'floating-text';
+            el.textContent = text;
+            el.style.left = (canvas.offsetLeft + x) + 'px';
+            el.style.top = (canvas.offsetTop + y) + 'px';
+            el.style.color = color;
+            document.getElementById('gameContainer').appendChild(el);
+            
+            setTimeout(() => el.remove(), 1200);
+        }
+
+        function createSparkles(x, y) {
+            for (let i = 0; i < 7; i++) {
+                const el = document.createElement('div');
+                el.className = 'sparkle';
+                el.textContent = '✨';
+                el.style.left = (canvas.offsetLeft + x + (Math.random() - 0.5) * 40) + 'px';
+                el.style.top = (canvas.offsetTop + y + (Math.random() - 0.5) * 40) + 'px';
+                el.style.fontSize = (Math.random() * 18 + 16) + 'px';
+                document.getElementById('gameContainer').appendChild(el);
+                
+                setTimeout(() => el.remove(), 800);
+            }
+        }
+
+        function updateParticles() {
+            particles = particles.filter(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.35;
+                p.rotation += 0.2;
+                p.life -= p.decay;
+                return p.life > 0;
+            });
+        }
+
+        function updateResourcePanel() {
+            const panel = document.getElementById('resourcePanel');
+            panel.innerHTML = '';
+            
+            const displayResources = [];
+            
+            if (gameState.resources.dirt > 0) displayResources.push('dirt');
+            if (gameState.resources.stone > 0) displayResources.push('stone');
+            if (gameState.resources.coal > 0) displayResources.push('coal');
+            if (gameState.resources.iron > 0) displayResources.push('iron');
+            if (gameState.resources.copper > 0) displayResources.push('copper');
+            if (gameState.resources.gold > 0) displayResources.push('gold');
+            if (gameState.resources.diamond > 0) displayResources.push('diamond');
+            if (gameState.resources.ruby > 0) displayResources.push('ruby');
+            if (gameState.resources.emerald > 0) displayResources.push('emerald');
+            
+            if (displayResources.length === 0) {
+                displayResources.push('dirt', 'stone');
+            }
+            
+            displayResources.forEach(key => {
+                const mineral = MINERALS[key];
+                const div = document.createElement('div');
+                div.className = 'resource-item';
+                div.title = `${mineral.name}: ${gameState.resources[key] || 0}`;
+                div.innerHTML = `
+                    <span class="resource-icon">${mineral.icon}</span>
+                    <span class="resource-value">${gameState.resources[key] || 0}</span>
+                `;
+                panel.appendChild(div);
+            });
+        }
+
+        function updateStatsPanel() {
+            const power = UPGRADES.power.effect(gameState.upgrades.power);
+            const speed = UPGRADES.speed.effect(gameState.upgrades.speed);
+            const luck = UPGRADES.luck.effect(gameState.upgrades.luck);
+            
+            document.getElementById('powerValue').textContent = power;
+            document.getElementById('speedValue').textContent = speed + 'ms';
+            document.getElementById('luckValue').textContent = 'x' + luck.toFixed(1);
+        }
+
+        function updateUpgradePanel() {
+            const list = document.getElementById('upgradeList');
+            list.innerHTML = '';
+            
+            Object.entries(UPGRADES).forEach(([key, upgrade]) => {
+                const currentLevel = gameState.upgrades[key];
+                const isMaxed = currentLevel >= upgrade.maxLevel;
+                const cost = calculateCost(upgrade, currentLevel);
+                const canAfford = canAffordCost(cost);
+                
+                const div = document.createElement('div');
+                div.className = `upgrade-item ${!canAfford && !isMaxed ? 'locked' : ''} ${isMaxed ? 'maxed' : ''}`;
+                
+                const levelPercent = (currentLevel / upgrade.maxLevel) * 100;
+                
+                let costHtml = '';
+                if (!isMaxed) {
+                    costHtml = '<div class="upgrade-cost">';
+                    Object.entries(cost).forEach(([resKey, amount]) => {
+                        const hasEnough = (gameState.resources[resKey] || 0) >= amount;
+                        const mineral = MINERALS[resKey];
+                        costHtml += `
+                            <span class="cost-item ${hasEnough ? 'sufficient' : 'insufficient'}" title="${mineral ? mineral.name : resKey}: 当前 ${gameState.resources[resKey] || 0} / 需要 ${amount}">
+                                ${mineral ? mineral.icon : '❓'} ${amount}
+                            </span>
+                        `;
+                    });
+                    costHtml += '</div>';
+                }
+                
+                div.innerHTML = `
+                    <div class="upgrade-name">
+                        <span style="font-size: 22px;">${upgrade.icon}</span>
+                        <span>${upgrade.name}</span>
+                    </div>
+                    <div class="upgrade-level">
+                        <span>等级</span>
+                        <div class="level-bar">
+                            <div class="level-fill" style="width: ${levelPercent}%"></div>
+                        </div>
+                        <span>${currentLevel}/${upgrade.maxLevel}</span>
+                    </div>
+                    ${isMaxed ? '<div style="text-align: center; color: #8B4513; font-weight: bold; font-size: 13px;">✨ 已满级</div>' : costHtml}
+                `;
+                
+                if (!isMaxed && canAfford) {
+                    div.onclick = () => purchaseUpgrade(key);
+                    div.style.cursor = 'pointer';
+                }
+                
+                list.appendChild(div);
+            });
+        }
+
+        function calculateCost(upgrade, currentLevel) {
+            const cost = {};
+            Object.entries(upgrade.baseCost).forEach(([key, base]) => {
+                cost[key] = Math.floor(base * Math.pow(upgrade.costMultiplier, currentLevel));
+            });
+            return cost;
+        }
+
+        function canAffordCost(cost) {
+            return Object.entries(cost).every(([key, amount]) => {
+                const available = gameState.resources[key] || 0;
+                return available >= amount;
+            });
+        }
+
+        function purchaseUpgrade(key) {
+            const upgrade = UPGRADES[key];
+            const currentLevel = gameState.upgrades[key];
+            
+            if (currentLevel >= upgrade.maxLevel) {
+                console.log('已达到最高等级');
+                return;
+            }
+            
+            const cost = calculateCost(upgrade, currentLevel);
+            console.log('购买升级:', key, '当前等级:', currentLevel, '需要:', cost);
+            console.log('当前资源:', gameState.resources);
+            
+            if (!canAffordCost(cost)) {
+                console.log('资源不足');
+                return;
+            }
+            
+            Object.entries(cost).forEach(([resKey, amount]) => {
+                gameState.resources[resKey] -= amount;
+                console.log(`扣除 ${resKey}: ${amount}, 剩余: ${gameState.resources[resKey]}`);
+            });
+            
+            gameState.upgrades[key]++;
+            console.log('升级后等级:', gameState.upgrades[key]);
+            saveGame();
+            
+            updateResourcePanel();
+            updateUpgradePanel();
+            updateStatsPanel();
+        }
+
+        function updateStatusBar() {
+            const level = LEVELS[gameState.currentLevel - 1];
+            const progress = Math.min(100, (gameState.levelCollected / level.targetMinerals) * 100);
+            
+            const fill = document.getElementById('depthFill');
+            fill.style.width = progress + '%';
+            fill.querySelector('.progress-text').textContent = Math.floor(progress) + '%';
+            
+            document.getElementById('collected').textContent = 
+                `${gameState.levelCollected}/${level.targetMinerals}`;
+        }
+
+        function drawGrid() {
+            for (let row = 0; row < CONFIG.ROWS; row++) {
+                for (let col = 0; col < CONFIG.COLS; col++) {
+                    const tile = grid[row][col];
+                    const x = col * CONFIG.TILE_SIZE;
+                    const y = row * CONFIG.TILE_SIZE;
+                    
+                    if (tile.mined) {
+                        ctx.fillStyle = '#1a1a2e';
+                        ctx.fillRect(x, y, CONFIG.TILE_SIZE, CONFIG.TILE_SIZE);
+                        
+                        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                        ctx.beginPath();
+                        ctx.arc(x + CONFIG.TILE_SIZE/2, y + CONFIG.TILE_SIZE/2, CONFIG.TILE_SIZE/2.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        const mineral = MINERALS[tile.type];
+                        
+                        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                        ctx.fillRect(x + 4, y + 4, CONFIG.TILE_SIZE - 4, CONFIG.TILE_SIZE - 4);
+                        
+                        ctx.fillStyle = mineral.color;
+                        ctx.fillRect(x + 2, y + 2, CONFIG.TILE_SIZE - 6, CONFIG.TILE_SIZE - 6);
+                        
+                        const gradient = ctx.createLinearGradient(x + 4, y + 4, x + CONFIG.TILE_SIZE - 6, y + CONFIG.TILE_SIZE - 6);
+                        gradient.addColorStop(0, 'rgba(255,255,255,0.4)');
+                        gradient.addColorStop(0.5, 'rgba(255,255,255,0.1)');
+                        gradient.addColorStop(1, 'rgba(0,0,0,0.2)');
+                        ctx.fillStyle = gradient;
+                        ctx.fillRect(x + 4, y + 4, CONFIG.TILE_SIZE - 10, CONFIG.TILE_SIZE - 10);
+                        
+                        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+                        ctx.fillRect(x + 2, y + CONFIG.TILE_SIZE - 8, CONFIG.TILE_SIZE - 6, 6);
+                        
+                        let offsetX = 0, offsetY = 0;
+                        if (tile.shakeTime > 0 && Date.now() - tile.shakeTime < 120) {
+                            offsetX = (Math.random() - 0.5) * 8;
+                            offsetY = (Math.random() - 0.5) * 8;
+                        }
+                        
+                        ctx.font = '30px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(mineral.icon, 
+                            x + CONFIG.TILE_SIZE / 2 + offsetX, 
+                            y + CONFIG.TILE_SIZE / 2 + offsetY);
+                        
+                        if (tile.health < tile.maxHealth) {
+                            const healthPercent = tile.health / tile.maxHealth;
+                            
+                            ctx.fillStyle = 'rgba(0,0,0,0.6)';
+                            ctx.fillRect(x + 6, y + CONFIG.TILE_SIZE - 14, CONFIG.TILE_SIZE - 14, 10);
+                            
+                            let healthColor;
+                            if (healthPercent > 0.6) {
+                                healthColor = '#4CAF50';
+                            } else if (healthPercent > 0.3) {
+                                healthColor = '#FFC107';
+                            } else {
+                                healthColor = '#F44336';
+                            }
+                            
+                            ctx.fillStyle = healthColor;
+                            ctx.fillRect(x + 8, y + CONFIG.TILE_SIZE - 12, 
+                                        (CONFIG.TILE_SIZE - 18) * healthPercent, 6);
+                            
+                            ctx.fillStyle = 'rgba(255,255,255,0.3)';
+                            ctx.fillRect(x + 8, y + CONFIG.TILE_SIZE - 12, 
+                                        (CONFIG.TILE_SIZE - 18) * healthPercent, 2);
+                        }
+                    }
+                    
+                    ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(x + 1, y + 1, CONFIG.TILE_SIZE - 3, CONFIG.TILE_SIZE - 3);
+                }
+            }
+        }
+
+        function drawParticles() {
+            particles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = p.life;
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rotation);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+                ctx.restore();
+            });
+            ctx.globalAlpha = 1;
+        }
+
+        function drawPickaxe() {
+            ctx.save();
+            ctx.translate(mouseX, mouseY);
+            ctx.rotate(pickaxeAngle * Math.PI / 180);
+            
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.beginPath();
+            ctx.ellipse(3, 5, 20, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#5D4037';
+            ctx.fillRect(-5, -32, 10, 44);
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(-3, -30, 6, 40);
+            ctx.fillStyle = '#A0522D';
+            ctx.fillRect(-2, -28, 4, 36);
+            
+            ctx.fillStyle = '#5D6D7E';
+            ctx.beginPath();
+            ctx.moveTo(-22, -38);
+            ctx.lineTo(22, -38);
+            ctx.lineTo(17, -50);
+            ctx.lineTo(-17, -50);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.fillStyle = '#85929E';
+            ctx.beginPath();
+            ctx.moveTo(-20, -40);
+            ctx.lineTo(20, -40);
+            ctx.lineTo(16, -48);
+            ctx.lineTo(-16, -48);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.fillStyle = '#AEB6BF';
+            ctx.beginPath();
+            ctx.moveTo(-18, -42);
+            ctx.lineTo(18, -42);
+            ctx.lineTo(15, -46);
+            ctx.lineTo(-15, -46);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.fillStyle = '#5D6D7E';
+            ctx.beginPath();
+            ctx.moveTo(17, -38);
+            ctx.lineTo(30, -18);
+            ctx.lineTo(24, -12);
+            ctx.lineTo(10, -32);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.fillStyle = '#85929E';
+            ctx.beginPath();
+            ctx.moveTo(19, -36);
+            ctx.lineTo(28, -20);
+            ctx.lineTo(23, -15);
+            ctx.lineTo(14, -33);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.fillStyle = '#D4E6F1';
+            ctx.beginPath();
+            ctx.moveTo(16, -40);
+            ctx.lineTo(20, -35);
+            ctx.lineTo(18, -38);
+            ctx.lineTo(15, -42);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.restore();
+            
+            if (pickaxeAngle < 0) {
+                pickaxeAngle += 6;
+            } else if (pickaxeAngle > 0) {
+                pickaxeAngle = 0;
+            }
+        }
+
+        function drawBackground() {
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#4A3728');
+            gradient.addColorStop(0.3, '#3E2723');
+            gradient.addColorStop(0.7, '#2C1810');
+            gradient.addColorStop(1, '#1B0000');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = 'rgba(139, 69, 19, 0.1)';
+            for (let i = 0; i < 20; i++) {
+                const x = Math.sin(i * 0.5) * 300 + 350;
+                const y = Math.cos(i * 0.3) * 200 + 250;
+                ctx.beginPath();
+                ctx.arc(x, y, 30 + i * 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function gameLoop() {
+            drawBackground();
+            
+            if (gameState.started) {
+                drawGrid();
+                drawParticles();
+                drawPickaxe();
+                updateParticles();
+            }
+            
+            requestAnimationFrame(gameLoop);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
