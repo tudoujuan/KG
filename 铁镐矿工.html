@@ -53,85 +53,176 @@
             top: 10px;
             left: 15px;
             right: 225px;
-            height: 60px;
+            height: 70px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 8px 16px;
+            padding: 6px 20px;
+            background: linear-gradient(180deg, #FFFAF0 0%, #FFF8DC 50%, #F5DEB3 100%);
+            border: 3px solid #CD853F;
+            border-radius: 18px;
+            box-shadow: 0 4px 20px rgba(139, 69, 19, 0.25), inset 0 2px 8px rgba(255,255,255,0.8);
         }
 
         #resourcePanel {
             display: flex;
             align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
+            gap: 8px;
+            flex-wrap: nowrap;
+            overflow: hidden;
+        }
+
+        .resource-section {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding-right: 12px;
+            border-right: 2px solid rgba(222, 184, 135, 0.5);
+        }
+
+        .resource-section:last-child {
+            border-right: none;
+            padding-right: 0;
+        }
+
+        .resource-label {
+            font-size: 11px;
+            font-weight: bold;
+            color: #A0522D;
+            margin-right: 2px;
         }
 
         .resource-item {
             display: flex;
             align-items: center;
-            gap: 4px;
-            background: linear-gradient(180deg, #FFFFFF 0%, #F5F5DC 100%);
-            padding: 4px 10px;
-            border-radius: 20px;
+            gap: 3px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFFACD 50%, #F5F5DC 100%);
+            padding: 5px 10px;
+            border-radius: 16px;
             border: 2px solid #DEB887;
-            box-shadow: 0 2px 4px rgba(139, 69, 19, 0.1);
-            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(139, 69, 19, 0.15), inset 0 1px 3px rgba(255,255,255,0.9);
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .resource-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.6) 50%, transparent 100%);
+            transition: left 0.4s ease;
+        }
+
+        .resource-item:hover::before {
+            left: 100%;
         }
 
         .resource-item:hover {
-            transform: scale(1.05);
-            box-shadow: 0 3px 8px rgba(139, 69, 19, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 69, 19, 0.3), inset 0 1px 3px rgba(255,255,255,0.9);
+            border-color: #FFD700;
         }
 
         .resource-icon {
-            font-size: 22px;
-            filter: drop-shadow(1px 1px 1px rgba(0,0,0,0.2));
+            font-size: 20px;
+            filter: drop-shadow(1px 1px 2px rgba(0,0,0,0.25));
+            transition: transform 0.2s ease;
+        }
+
+        .resource-item:hover .resource-icon {
+            transform: scale(1.15);
         }
 
         .resource-value {
-            font-size: 15px;
-            font-weight: bold;
+            font-size: 14px;
+            font-weight: 700;
             color: #8B4513;
-            text-shadow: 1px 1px 0 rgba(255,255,255,0.5);
+            text-shadow: 1px 1px 0 rgba(255,255,255,0.6);
+            min-width: 24px;
+            text-align: center;
         }
 
         #statsPanel {
             display: flex;
-            align-items: center;
-            gap: 15px;
+            align-items: stretch;
+            gap: 10px;
         }
 
         .stat-box {
             display: flex;
             align-items: center;
-            gap: 6px;
-            background: linear-gradient(180deg, #FF6B6B 0%, #EE5A5A 100%);
+            gap: 8px;
             padding: 6px 14px;
-            border-radius: 12px;
-            border: 2px solid #CC4444;
-            box-shadow: 0 2px 6px rgba(204, 68, 68, 0.3);
+            border-radius: 14px;
+            border: 2px solid;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.25), inset 0 1px 3px rgba(255,255,255,0.3);
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-box::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 40%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, transparent 100%);
+            border-radius: 12px 12px 0 0;
+            pointer-events: none;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.3), inset 0 1px 3px rgba(255,255,255,0.3);
+        }
+
+        .stat-box {
+            background: linear-gradient(180deg, #FF7676 0%, #FF5252 50%, #E53935 100%);
+            border-color: #C62828;
         }
 
         .stat-box.gold {
-            background: linear-gradient(180deg, #FFD700 0%, #FFA500 100%);
-            border-color: #B8860B;
+            background: linear-gradient(180deg, #FFE082 0%, #FFD54F 50%, #FFC107 100%);
+            border-color: #FF8F00;
         }
 
         .stat-box.purple {
-            background: linear-gradient(180deg, #9B59B6 0%, #8E44AD 100%);
-            border-color: #6C3483;
+            background: linear-gradient(180deg, #CE93D8 0%, #BA68C8 50%, #AB47BC 100%);
+            border-color: #7B1FA2;
         }
 
         .stat-icon {
-            font-size: 18px;
+            font-size: 20px;
+            filter: drop-shadow(1px 1px 2px rgba(0,0,0,0.3));
+            z-index: 1;
+        }
+
+        .stat-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            z-index: 1;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.9);
+            text-shadow: 1px 1px 1px rgba(0,0,0,0.3);
         }
 
         .stat-value {
             font-size: 14px;
-            font-weight: bold;
+            font-weight: 800;
             color: white;
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.4);
+            letter-spacing: 0.5px;
         }
 
         #upgradePanel {
@@ -728,15 +819,24 @@
             <div id="statsPanel">
                 <div class="stat-box">
                     <span class="stat-icon">💪</span>
-                    <span class="stat-value">力量: <span id="powerValue">1</span></span>
+                    <div class="stat-content">
+                        <span class="stat-label">挖掘力量</span>
+                        <span class="stat-value"><span id="powerValue">1</span></span>
+                    </div>
                 </div>
                 <div class="stat-box gold">
                     <span class="stat-icon">⚡</span>
-                    <span class="stat-value">速度: <span id="speedValue">150ms</span></span>
+                    <div class="stat-content">
+                        <span class="stat-label">挖掘速度</span>
+                        <span class="stat-value"><span id="speedValue">150ms</span></span>
+                    </div>
                 </div>
                 <div class="stat-box purple">
                     <span class="stat-icon">🍀</span>
-                    <span class="stat-value">幸运: <span id="luckValue">x1.0</span></span>
+                    <div class="stat-content">
+                        <span class="stat-label">幸运加成</span>
+                        <span class="stat-value"><span id="luckValue">x1.0</span></span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1234,33 +1334,57 @@
             const panel = document.getElementById('resourcePanel');
             panel.innerHTML = '';
             
-            const displayResources = [];
+            const commonResources = [];
+            const mediumResources = [];
+            const rareResources = [];
             
-            if (gameState.resources.dirt > 0) displayResources.push('dirt');
-            if (gameState.resources.stone > 0) displayResources.push('stone');
-            if (gameState.resources.coal > 0) displayResources.push('coal');
-            if (gameState.resources.iron > 0) displayResources.push('iron');
-            if (gameState.resources.copper > 0) displayResources.push('copper');
-            if (gameState.resources.gold > 0) displayResources.push('gold');
-            if (gameState.resources.diamond > 0) displayResources.push('diamond');
-            if (gameState.resources.ruby > 0) displayResources.push('ruby');
-            if (gameState.resources.emerald > 0) displayResources.push('emerald');
+            commonResources.push('dirt');
+            commonResources.push('stone');
+            if (gameState.resources.coal > 0) commonResources.push('coal');
             
-            if (displayResources.length === 0) {
-                displayResources.push('dirt', 'stone');
-            }
+            if (gameState.resources.iron > 0) mediumResources.push('iron');
+            if (gameState.resources.copper > 0) mediumResources.push('copper');
             
-            displayResources.forEach(key => {
-                const mineral = MINERALS[key];
-                const div = document.createElement('div');
-                div.className = 'resource-item';
-                div.title = `${mineral.name}: ${gameState.resources[key] || 0}`;
-                div.innerHTML = `
-                    <span class="resource-icon">${mineral.icon}</span>
-                    <span class="resource-value">${gameState.resources[key] || 0}</span>
-                `;
-                panel.appendChild(div);
-            });
+            if (gameState.resources.gold > 0) rareResources.push('gold');
+            if (gameState.resources.diamond > 0) rareResources.push('diamond');
+            if (gameState.resources.ruby > 0) rareResources.push('ruby');
+            if (gameState.resources.emerald > 0) rareResources.push('emerald');
+            
+            const createSection = (resources, label) => {
+                if (resources.length === 0) return null;
+                
+                const section = document.createElement('div');
+                section.className = 'resource-section';
+                
+                if (label) {
+                    const labelEl = document.createElement('span');
+                    labelEl.className = 'resource-label';
+                    labelEl.textContent = label;
+                    section.appendChild(labelEl);
+                }
+                
+                resources.forEach(key => {
+                    const mineral = MINERALS[key];
+                    const div = document.createElement('div');
+                    div.className = 'resource-item';
+                    div.title = `${mineral.name}: ${gameState.resources[key] || 0}`;
+                    div.innerHTML = `
+                        <span class="resource-icon">${mineral.icon}</span>
+                        <span class="resource-value">${gameState.resources[key] || 0}</span>
+                    `;
+                    section.appendChild(div);
+                });
+                
+                return section;
+            };
+            
+            const commonSection = createSection(commonResources, null);
+            const mediumSection = createSection(mediumResources, '⬆️');
+            const rareSection = createSection(rareResources, '💎');
+            
+            if (commonSection) panel.appendChild(commonSection);
+            if (mediumSection) panel.appendChild(mediumSection);
+            if (rareSection) panel.appendChild(rareSection);
         }
 
         function updateStatsPanel() {
